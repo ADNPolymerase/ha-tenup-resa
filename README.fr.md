@@ -54,11 +54,13 @@ Si l'intégration n'apparaît pas dans la recherche, ouvrez le menu ⋮ > **Dép
 
 1. **Votre club** : tapez son nom et choisissez-le dans la liste (ou collez son code Ten'Up à 8 chiffres, visible dans l'URL du tableau de réservation).
 2. **Votre session** : Ten'Up n'autorise pas la connexion par mot de passe depuis un outil tiers (la page de connexion est protégée contre les connexions automatisées). L'intégration utilise donc la session de votre navigateur :
-   **Dans les outils de développement.** Connectez-vous sur tenup.fft.fr et ouvrez **« Réserver dans mon club »**. Appuyez sur **F12** (⌥⌘I sur Mac), onglet **Application** (**Stockage** sous Firefox), rubrique **Cookies** > `https://tenup.fft.fr`, et copiez la valeur de la ligne **`SHARED_SESSION_JAVA`** :
+   **Dans les outils de développement.** Connectez-vous sur tenup.fft.fr et ouvrez **« Réserver dans mon club »**. Appuyez sur **F12** (⌥⌘I sur Mac), onglet **Application** (**Stockage** sous Firefox), rubrique **Cookies** > `https://tenup.fft.fr`, et copiez la valeur de la ligne **`TENUP_SESSION`** :
 
    <img src="https://raw.githubusercontent.com/ADNPolymerase/ha-tenup-resa/main/custom_components/tenup/assets/cookie-devtools.fr.png" alt="La ligne du cookie de session dans les cookies" width="760">
 
    Ce cookie est `HttpOnly` depuis la refonte d'octobre 2026 : aucun script de page ne peut le lire, et le marque-page des versions précédentes ne fonctionne plus.
+
+   > Trois lignes se ressemblent dans cette vue. `SHARED_SESSION_JAVA` et `JSESSIONID` étaient la session avant la refonte Next.js de décembre 2026 ; Ten'Up les pose encore mais les refuse. Seule `TENUP_SESSION` signe la connexion. Si vous collez l'une des deux autres, l'intégration vous le dit au lieu de vous laisser croire à une session expirée.
 
 Quand la session expire, Home Assistant affiche une réparation qui demande un cookie frais. Aucun mot de passe n'est jamais stocké.
 

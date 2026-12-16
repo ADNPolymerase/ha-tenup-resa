@@ -16,21 +16,21 @@
       },
       "cookie": {
         "title": "Ten'Up session",
-        "description": "Ten'Up does not allow logging in with a password from an integration, so it needs your session.\n\nClub: {club} ({club_code}).\n\n**1. [Open your club's planning]({club_url})** in a new tab and sign in with your FFT credentials. That is the **Book at my club** page. Leave it open.\n\n**2.** Press **F12** (⌥⌘I on a Mac), **Application** tab (**Storage** in Firefox), **Cookies** → `{site_url}`. Copy the value of the **SHARED_SESSION_JAVA** row.\n\n![The SHARED_SESSION_JAVA row in the cookies]({cookie_image})\n\n**3.** Come back here and paste the session in the field below.",
+        "description": "Ten'Up does not allow logging in with a password from an integration, so it needs your session.\n\nClub: {club} ({club_code}).\n\n**1. [Open your club's planning]({club_url})** in a new tab and sign in with your FFT credentials. That is the **Book at my club** page. Leave it open.\n\n**2.** Press **F12** (⌥⌘I on a Mac), **Application** tab (**Storage** in Firefox), **Cookies** → `{site_url}`. Copy the value of the **TENUP_SESSION** row.\n\n![The TENUP_SESSION row in the cookies]({cookie_image})\n\n**3.** Come back here and paste the session in the field below.",
         "data": {
           "cookie": "Session cookie"
         }
       },
       "reauth_confirm": {
         "title": "Ten'Up session expired",
-        "description": "The Ten'Up session for {club} ({club_code}) is no longer accepted.\n\n**1. [Open your club's planning]({club_url})** in a new tab and sign in with your FFT credentials. That is the **Book at my club** page. Leave it open.\n\n**2.** Press **F12** (⌥⌘I on a Mac), **Application** tab (**Storage** in Firefox), **Cookies** → `{site_url}`. Copy the value of the **SHARED_SESSION_JAVA** row.\n\n![The SHARED_SESSION_JAVA row in the cookies]({cookie_image})\n\n**3.** Come back here and paste the session in the field below.",
+        "description": "The Ten'Up session for {club} ({club_code}) is no longer accepted.\n\n**1. [Open your club's planning]({club_url})** in a new tab and sign in with your FFT credentials. That is the **Book at my club** page. Leave it open.\n\n**2.** Press **F12** (⌥⌘I on a Mac), **Application** tab (**Storage** in Firefox), **Cookies** → `{site_url}`. Copy the value of the **TENUP_SESSION** row.\n\n![The TENUP_SESSION row in the cookies]({cookie_image})\n\n**3.** Come back here and paste the session in the field below.",
         "data": {
           "cookie": "Session cookie"
         }
       },
       "reconfigure": {
         "title": "Ten'Up session",
-        "description": "Hand over a new session for {club} ({club_code}).\n\n**1. [Open your club's planning]({club_url})** in a new tab and sign in with your FFT credentials. That is the **Book at my club** page. Leave it open.\n\n**2.** Press **F12** (⌥⌘I on a Mac), **Application** tab (**Storage** in Firefox), **Cookies** → `{site_url}`. Copy the value of the **SHARED_SESSION_JAVA** row.\n\n![The SHARED_SESSION_JAVA row in the cookies]({cookie_image})\n\n**3.** Come back here and paste the session in the field below.",
+        "description": "Hand over a new session for {club} ({club_code}).\n\n**1. [Open your club's planning]({club_url})** in a new tab and sign in with your FFT credentials. That is the **Book at my club** page. Leave it open.\n\n**2.** Press **F12** (⌥⌘I on a Mac), **Application** tab (**Storage** in Firefox), **Cookies** → `{site_url}`. Copy the value of the **TENUP_SESSION** row.\n\n![The TENUP_SESSION row in the cookies]({cookie_image})\n\n**3.** Come back here and paste the session in the field below.",
         "data": {
           "cookie": "Session cookie"
         }
@@ -42,7 +42,7 @@
       "invalid_cookie": "This does not look like a cookie value",
       "invalid_auth": "Ten'Up does not recognise this session, log in again and copy a fresh cookie",
       "no_planning": "Logged in, but the reservation grid of this club is empty (is it your club?)",
-      "wrong_cookie": "That is the site's old cookie: take the SHARED_SESSION_JAVA row, not SHARED_SESSION_DRUPAL"
+      "wrong_cookie": "That is one of the site's old cookies: take the TENUP_SESSION row, not SHARED_SESSION_JAVA or JSESSIONID"
     },
     "abort": {
       "already_configured": "This club is already configured",

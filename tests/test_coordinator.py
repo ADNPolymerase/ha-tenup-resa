@@ -64,7 +64,7 @@ def test_options_are_never_touched():
     assert "options" not in saved[0]
 
 
-SHARED = "SHARED_SESSION_DRUPAL=aae6fe4e-0700-49d0-84ea-7b283f14affa"
+SHARED = "TENUP_SESSION=aae6fe4e-0700-49d0-84ea-7b283f14affa"
 
 
 def test_a_minted_session_never_replaces_the_shared_cookie():

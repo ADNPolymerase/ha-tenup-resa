@@ -71,7 +71,7 @@ def test_the_dialog_names_the_cookie_to_copy(monkeypatch):
     )
     for name in ("cookie", "reauth_confirm", "reconfigure"):
         description = texts["config"]["step"][name]["description"]
-        assert "SHARED_SESSION_JAVA" in description, name
+        assert "TENUP_SESSION" in description, name
         assert "Cookies" in description, name
         assert "{bookmarklet}" not in description, name
 

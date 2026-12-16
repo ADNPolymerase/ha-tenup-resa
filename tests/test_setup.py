@@ -25,7 +25,7 @@ from custom_components.tenup.const import (
 )
 from custom_components.tenup.coordinator import auth_state
 
-COOKIE = "SHARED_SESSION_DRUPAL=aae6fe4e-0700-49d0-84ea-7b283f14affa"
+COOKIE = "TENUP_SESSION=aae6fe4e-0700-49d0-84ea-7b283f14affa"
 
 
 def make_entry():

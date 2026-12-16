@@ -1,8 +1,10 @@
 """What the user is allowed to paste as a session, and what is turned away.
 
-Two Ten'Up cookies sit one above the other in the browser's cookie view, both
-holding a UUID, and only one of them signs anyone in. Nothing in a value says
-which is which, so the refusal has to.
+Six Ten'Up cookies sit in the browser's cookie view and three of them look like
+a session, all holding what could pass for an id. Only TENUP_SESSION signs
+anyone in; SHARED_SESSION_JAVA and JSESSIONID are answered 401 since the
+Next.js rebuild, and they are listed above it. Nothing in a value says which is
+which, so the refusal has to.
 """
 
 import pytest
@@ -15,13 +17,15 @@ from custom_components.tenup.api import (
 )
 
 UUID = "f1e2d3c4-0000-4a5b-8c9d-0e1f2a3b4c5d"
-SESSION = f"{SESSION_COOKIE_NAME}={UUID}"
+# What the session row holds today: that UUID, base64 encoded, 48 characters.
+VALUE = "ZjFlMmQzYzQtMDAwMC00YTViLThjOWQtMGUxZjJhM2I0YzVk"
+SESSION = f"{SESSION_COOKIE_NAME}={VALUE}"
 
 
 def test_the_value_alone_is_enough():
     """It is what double-clicking the Value cell puts on the clipboard."""
-    assert cookie_candidates(UUID) == [SESSION]
-    assert cookie_candidates(f"  {UUID} \n") == [SESSION]
+    assert cookie_candidates(VALUE) == [SESSION]
+    assert cookie_candidates(f"  {VALUE} \n") == [SESSION]
 
 
 def test_the_whole_pair_is_taken_too():
@@ -32,6 +36,33 @@ def test_the_whole_pair_is_taken_too():
 def test_the_session_is_found_among_other_cookies():
     """Copying the row sometimes drags its neighbours along."""
     assert cookie_candidates(f"datadome=abc; {SESSION}; userStore=%7B%7D") == [SESSION]
+
+
+def test_a_bare_uuid_is_the_row_above_and_says_so():
+    """The 2026 trap, and the one that cost an evening.
+
+    SHARED_SESSION_JAVA signed everyone in until the Next.js rebuild and is
+    still set, still holds a UUID, and now earns a 401. Pasting it is the
+    mistake to expect, so it is named rather than carried to the next screen.
+    """
+    with pytest.raises(WrongCookieError):
+        cookie_candidates(UUID)
+    with pytest.raises(WrongCookieError):
+        cookie_candidates(f"SHARED_SESSION_JAVA={UUID}")
+    with pytest.raises(WrongCookieError):
+        cookie_candidates(f"JSESSIONID={VALUE}")
+
+
+def test_the_neighbours_of_the_session_row_are_refused():
+    """Both sit in the same view and neither authenticates anything."""
+    with pytest.raises(ValueError):
+        cookie_candidates(
+            "EQxlct2Pt0dZj5w0pLZvqmAz2dqX0BXoBJcK14kn9GZEnJGC0duBtQ1a~cn5f6tFUFDo"
+        ), "datadome carries a tilde"
+    with pytest.raises(ValueError):
+        cookie_candidates(
+            "EventId%3Dtenupprod%26RedirectType%3Dsafetynet%26IssueTime%3D1797414226"
+        ), "the waiting room's cookie is percent-encoded"
 
 
 def test_the_cookie_that_was_replaced_is_named_rather_than_tried():
@@ -49,7 +80,7 @@ def test_the_cookie_that_was_replaced_is_named_rather_than_tried():
 
 
 def test_the_session_wins_when_both_are_pasted():
-    both = f"SHARED_SESSION_DRUPAL=aae6fe4e-0700-49d0-84ea-7b283f14affa; {SESSION}"
+    both = f"SHARED_SESSION_JAVA={UUID}; JSESSIONID={VALUE}; {SESSION}"
     assert cookie_candidates(both) == [SESSION]
 
 
@@ -76,9 +107,9 @@ def test_a_wrong_cookie_is_still_a_value_error():
 
 
 def test_the_header_parser_reads_a_pair_and_a_whole_header():
-    assert parse_cookie_header(SESSION) == {SESSION_COOKIE_NAME: UUID}
+    assert parse_cookie_header(SESSION) == {SESSION_COOKIE_NAME: VALUE}
     assert parse_cookie_header(f"Cookie: {SESSION}; datadome=xyz") == {
-        SESSION_COOKIE_NAME: UUID,
+        SESSION_COOKIE_NAME: VALUE,
         "datadome": "xyz",
     }
     with pytest.raises(ValueError):
@@ -100,7 +131,8 @@ def test_the_flow_tells_the_two_cookies_apart():
         (Path(tenup.__file__).parent / "translations/fr.json").read_text(encoding="utf-8")
     )
     message = texts["config"]["error"]["wrong_cookie"]
-    assert "SHARED_SESSION_JAVA" in message and "SHARED_SESSION_DRUPAL" in message
+    assert "TENUP_SESSION" in message, "the row to take is named"
+    assert "SHARED_SESSION_JAVA" in message, "so is the row most likely taken instead"
 
 
 def test_friend_list_is_cleaned_before_being_stored():

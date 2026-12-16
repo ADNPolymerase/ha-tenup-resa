@@ -54,11 +54,13 @@ If the integration does not show up in the search, open the menu ⋮ > **Custom 
 
 1. **Your club**: type its name, pick it in the list (or paste its 8-digit Ten'Up code, visible in the URL of the reservation grid).
 2. **Your session**: Ten'Up does not allow logging in with a password from a third-party tool (the login page is protected against automated logins), so the integration works with the session of your browser:
-   **In the developer tools.** Sign in on tenup.fft.fr and open **"Book at my club"**. Press **F12** (⌥⌘I on a Mac), **Application** tab (**Storage** in Firefox), **Cookies** > `https://tenup.fft.fr`, and copy the value of the **`SHARED_SESSION_JAVA`** row:
+   **In the developer tools.** Sign in on tenup.fft.fr and open **"Book at my club"**. Press **F12** (⌥⌘I on a Mac), **Application** tab (**Storage** in Firefox), **Cookies** > `https://tenup.fft.fr`, and copy the value of the **`TENUP_SESSION`** row:
 
    <img src="https://raw.githubusercontent.com/ADNPolymerase/ha-tenup-resa/main/custom_components/tenup/assets/cookie-devtools.png" alt="The session cookie row in the cookies" width="760">
 
    This cookie is `HttpOnly` since the October 2026 rebuild: no page script can read it, and the bookmarklet of earlier versions no longer works.
+
+   > Three rows look alike in that view. `SHARED_SESSION_JAVA` and `JSESSIONID` were the session before the December 2026 Next.js rebuild; Ten'Up still sets them and now answers 401 to both. Only `TENUP_SESSION` signs you in. Paste one of the others and the integration says so, instead of letting you take it for an expired session.
 
 When the session expires, Home Assistant raises a repair asking for a fresh cookie. No password is ever stored.
 

@@ -11,7 +11,7 @@ from types import SimpleNamespace
 from custom_components.tenup.const import CONF_COOKIE, CONF_FRIENDS
 from custom_components.tenup.diagnostics import async_get_config_entry_diagnostics
 
-COOKIE = "SHARED_SESSION_JAVA=f1e2d3c4-0000-4a5b-8c9d-0e1f2a3b4c5d"
+COOKIE = "TENUP_SESSION=f1e2d3c4-0000-4a5b-8c9d-0e1f2a3b4c5d"
 FRIENDS = ["Partner One", "Partner Two (10000000002)"]
 
 

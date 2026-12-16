@@ -81,18 +81,32 @@ class TenupPartnerRequired(TenupBookingError):
 
 # The one cookie Ten'Up authenticates with, named by the site's own code. It is
 # HttpOnly, so it is read from the browser's cookie view and pasted by hand.
-SESSION_COOKIE_NAME = "SHARED_SESSION_JAVA"
+# Its value is opaque: a base64 UUID of 48 characters today, which the site
+# promises nowhere, so only its shape as a cookie value is ever checked.
+SESSION_COOKIE_NAME = "TENUP_SESSION"
 
-# What the member area used before the 2026 rebuild. A browser that lived
-# through it still carries this one, right under the other in the same view and
-# holding a UUID that looks just like it. Ten'Up refuses it now, so it is worth
-# recognising for one reason only: to say so, instead of letting the user
-# discover it as an expired session.
-LEGACY_COOKIE_NAMES = ("SHARED_SESSION_DRUPAL",)
+# The names the member area signed in with before, and that it still sets. A
+# browser that lived through a rebuild carries several at once, listed in the
+# same view, holding values that look just as plausible as the real one. Ten'Up
+# answers 401 to every one of them, so they are worth recognising for a single
+# reason: to say so, instead of letting the user discover it two screens later
+# as a session that expired on its own.
+#
+#   SHARED_SESSION_JAVA    a bare UUID, the session until the Next.js rebuild
+#   JSESSIONID             that same UUID, base64 encoded
+#   SHARED_SESSION_DRUPAL  the one before those
+LEGACY_COOKIE_NAMES = ("SHARED_SESSION_JAVA", "JSESSIONID", "SHARED_SESSION_DRUPAL")
 
-_COOKIE_RE = re.compile(r"\b(SHARED_SESSION_JAVA)=([^;,'\"\s]+)")
-_LEGACY_RE = re.compile(r"\b(SHARED_SESSION_DRUPAL|S?SESS[0-9a-f]{32})=")
+_COOKIE_RE = re.compile(r"\b(TENUP_SESSION)=([^;,'\"\s]+)")
+_LEGACY_RE = re.compile(
+    r"\b(SHARED_SESSION_JAVA|JSESSIONID|SHARED_SESSION_DRUPAL|S?SESS[0-9a-f]{32})="
+)
 _UUID_RE = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\Z")
+# A session value as the cookie view hands it over: one opaque token, never a
+# pair, and padding at the end only. Tight enough to turn away the neighbours
+# that sit in the same view, since datadome carries a tilde and the waiting
+# room's cookie is percent-encoded.
+_VALUE_RE = re.compile(r"[A-Za-z0-9+/_-]{20,200}={0,2}\Z")
 
 
 class WrongCookieError(ValueError):
@@ -110,8 +124,8 @@ def cookie_candidates(raw: str) -> list[str]:
     """Return the ``name=value`` to use for what the user pasted.
 
     Only the session cookie is taken. The value alone is enough, since it is
-    what the cookie view puts on the clipboard, and ``SHARED_SESSION_JAVA=...``
-    is accepted as well for anyone who copies the whole pair.
+    what the cookie view puts on the clipboard, and ``TENUP_SESSION=...`` is
+    accepted as well for anyone who copies the whole pair.
     """
     text = _clean_cookie_text(raw)
     if not text:
@@ -120,8 +134,13 @@ def cookie_candidates(raw: str) -> list[str]:
     if found:
         return [f"{found.group(1)}={found.group(2)}"]
     if _LEGACY_RE.search(text):
-        raise WrongCookieError("that is the cookie Ten'Up replaced")
-    if "=" in text or not _UUID_RE.match(text):
+        raise WrongCookieError("that is a cookie Ten'Up replaced")
+    if _UUID_RE.match(text):
+        # A bare UUID is SHARED_SESSION_JAVA, one row above the session in the
+        # same view. It was what signed everyone in until the Next.js rebuild,
+        # so this is the mistake to expect, and the one worth naming.
+        raise WrongCookieError("that is the bare UUID of a cookie Ten'Up replaced")
+    if "=" in text.rstrip("=") or not _VALUE_RE.match(text):
         # Anything else: a whole header, a cURL command, a stray word. Guessing
         # would only move the refusal to the next screen.
         raise ValueError("not a session cookie")
@@ -186,8 +205,8 @@ class TenupClient:
     def session_cookie(self) -> str | None:
         """The session cookie the jar holds now, as ``name=value``.
 
-        Ten'Up can hand out a new session id while we are using it (Drupal
-        regenerates one on its own terms). The jar follows, but the config entry
+        Ten'Up can hand out a new session id while we are using it, on its own
+        terms and without warning. The jar follows, but the config entry
         would still hold the value the user pasted, and the next restart of Home
         Assistant would go back to it and ask for a cookie that never expired.
         """

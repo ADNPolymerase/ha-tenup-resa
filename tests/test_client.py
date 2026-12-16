@@ -145,14 +145,14 @@ def body_of(session, part):
     raise AssertionError(f"no body sent to {part}")
 
 
-def client_for(routes, cookie="SHARED_SESSION_DRUPAL=abc"):
+def client_for(routes, cookie="TENUP_SESSION=abc"):
     session = FakeSession(routes)
     return TenupClient(session, cookie, "50690472", TZ), session
 
 
 
 
-SESSION_NAME = "SHARED_SESSION_JAVA"
+SESSION_NAME = "TENUP_SESSION"
 SESSION_VALUE = "f1e2d3c4-0000-4a5b-8c9d-0e1f2a3b4c5d"
 
 
@@ -203,10 +203,18 @@ def test_session_cookie_is_none_without_a_session():
     run(go)
 
 
-def test_the_cookie_that_was_replaced_is_never_written_back():
-    """An entry that predates the rebuild still holds it; it is not a session."""
+@pytest.mark.parametrize(
+    "replaced",
+    [
+        "SHARED_SESSION_JAVA=aae6fe4e-0700-49d0-84ea-7b283f14affa",
+        "JSESSIONID=YWFlNmZlNGUtMDcwMC00OWQwLTg0ZWEtN2IyODNmMTRhZmZh",
+        "SHARED_SESSION_DRUPAL=aae6fe4e-0700-49d0-84ea-7b283f14affa",
+    ],
+)
+def test_a_cookie_that_was_replaced_is_never_written_back(replaced):
+    """An entry that predates a rebuild still holds one; it is not a session."""
     async def go():
-        client, _ = client_for({}, cookie="SHARED_SESSION_DRUPAL=aae6fe4e-0700-49d0-84ea-7b283f14affa")
+        client, _ = client_for({}, cookie=replaced)
         assert client.session_cookie is None
 
     run(go)
@@ -257,7 +265,7 @@ def test_who_we_are_is_fetched_once_and_kept():
 def test_the_cookie_lands_in_the_jar():
     async def go():
         client, _ = client_for({})
-        assert any(m.key == "SHARED_SESSION_DRUPAL" for m in client.session.cookie_jar)
+        assert any(m.key == "TENUP_SESSION" for m in client.session.cookie_jar)
 
     run(go)
 

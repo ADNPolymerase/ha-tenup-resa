@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.4.0
+
+### Fixed
+
+Ten'Up rebuilt its member area on Next.js and moved the session to another
+cookie. `SHARED_SESSION_JAVA`, the row the integration asked for until now, is
+still set by the site and now earns a 401 on every call, so every install
+stopped on "session is not logged in" and pasting a fresh cookie changed
+nothing.
+
+The session is read from `TENUP_SESSION` from this version on. Its value is no
+longer a bare UUID but an opaque token, and the field takes it exactly as the
+cookie view hands it over.
+
+`SHARED_SESSION_JAVA` and `JSESSIONID` join `SHARED_SESSION_DRUPAL` among the
+cookies that are recognised and named. Paste one of them, its bare UUID
+included, and the form says which row to take instead of leaving a copying
+mistake to surface two screens later as a session that expired on its own. The
+figure in the setup steps and both READMEs point at the new row.
+
 ## 2.3.0
 
 ### Changed

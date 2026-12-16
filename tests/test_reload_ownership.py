@@ -15,7 +15,7 @@ from custom_components.tenup.const import CONF_COOKIE, CONF_FRIENDS
 from custom_components.tenup.coordinator import TenupCoordinator
 
 FLOW = (Path(tenup.__file__).parent / "config_flow.py").read_text(encoding="utf-8")
-LIVE = "SHARED_SESSION_DRUPAL=aae6fe4e-0700-49d0-84ea-7b283f14affa"
+LIVE = "TENUP_SESSION=aae6fe4e-0700-49d0-84ea-7b283f14affa"
 
 
 def make(options, signature, stored=LIVE, live=LIVE):
@@ -45,7 +45,7 @@ def test_a_new_friend_is_taken_without_a_reload():
 
 def test_a_cookie_we_rotated_ourselves_is_taken_without_a_reload():
     """The coordinator writes back what its own jar already holds."""
-    rotated = "SHARED_SESSION_DRUPAL=b0b0b0b0-0000-4000-8000-000000000000"
+    rotated = "TENUP_SESSION=b0b0b0b0-0000-4000-8000-000000000000"
     coordinator, entry = make({}, {}, stored=rotated, live=rotated)
     assert coordinator.absorb_update(entry) is True
 
@@ -61,7 +61,7 @@ def test_a_cookie_we_did_not_write_asks_for_a_reload():
     Home Assistant no longer reloads on our behalf, so absorbing this silently
     would leave the integration on the dead cookie until the next restart.
     """
-    coordinator, entry = make({}, {}, stored="SHARED_SESSION_DRUPAL=fresh-from-reauth")
+    coordinator, entry = make({}, {}, stored="TENUP_SESSION=fresh-from-reauth")
     assert coordinator.absorb_update(entry) is False
     assert coordinator.friends == [], "nothing is taken from a change we refuse"
 
